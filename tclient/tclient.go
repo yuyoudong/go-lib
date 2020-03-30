@@ -3,7 +3,7 @@ package tclient
 import (
 	"reflect"
 	"strconv"
-	"gitlab.eisoo.com/AnyShareFamily/common/go-lib/thrift"
+	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/thrift"
 )
 
 func NewTClient(newFunc interface{}, clientPtrPtr interface{}, ip string, port int) (err error) {
