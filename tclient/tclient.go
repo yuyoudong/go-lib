@@ -1,12 +1,15 @@
+// Package tclient thrift客户端创建函数
 package tclient
 
 import (
 	"reflect"
 	"strconv"
+
 	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/thrift"
 )
 
-func NewTClient(newFunc interface{}, clientPtrPtr interface{}, ip string, port int) (err error) {
+// NewTClient 创建thrift客户端
+func NewTClient(newFunc, clientPtrPtr interface{}, ip string, port int) (err error) {
 	socket, err := thrift.NewTSocket(ip + ":" + strconv.Itoa(port))
 	if err != nil {
 		return
@@ -17,7 +20,7 @@ func NewTClient(newFunc interface{}, clientPtrPtr interface{}, ip string, port i
 		return
 	}
 	protocolFactory := thrift.NewTBinaryProtocolFactoryDefault()
-	argsV := make([]reflect.Value, 2, 2)
+	argsV := make([]reflect.Value, 2)
 	argsV[0] = reflect.ValueOf(transport)
 	argsV[1] = reflect.ValueOf(protocolFactory)
 	newFuncV := reflect.ValueOf(newFunc)
