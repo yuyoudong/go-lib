@@ -93,7 +93,6 @@ linters:
     - errcheck
     - exhaustive
     - funlen
-    - gochecknoinits
     - goconst
     - gocritic
     - gocyclo
@@ -135,6 +134,7 @@ linters:
   # - prealloc
   # - testpackage
   # - wsl
+  # - gochecknoinits
 
 issues:
   # equivalent CLI flag: --exclude-use-default
