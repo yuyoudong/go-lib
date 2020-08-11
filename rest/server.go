@@ -1,10 +1,7 @@
 package rest
 
 import (
-	"fmt"
-
 	"github.com/gin-gonic/gin"
-	"github.com/unrolled/secure"
 
 	"io/ioutil"
 	"net/http"
@@ -12,56 +9,6 @@ import (
 
 	jsoniter "github.com/json-iterator/go"
 )
-
-// ServerConfig 服务器配置
-type ServerConfig struct {
-	Host     string // 服务监听地址
-	Port     int    // 服务监听端口
-	SSLOn    bool   // SSL启用标志，true=启用，false=禁用
-	CertFile string // SSL启用后，cert证书路径
-	KeyFile  string // SSL启用后，key证书路径
-}
-
-// RunHTTPServer 运行HTTP服务器
-func RunHTTPServer(svc ServerConfig, pof map[string]map[string]func(c *gin.Context)) error {
-	r := gin.New()
-	r.Use(gin.Recovery())
-	r.UseRawPath = true
-	for p, of := range pof {
-		for o, f := range of {
-			switch o {
-			case "GET":
-				r.GET(p, f)
-			case "POST":
-				r.POST(p, f)
-			case "PUT":
-				r.PUT(p, f)
-			case "DELETE":
-				r.DELETE(p, f)
-			}
-		}
-	}
-	hostPort := fmt.Sprintf("%s:%d", svc.Host, svc.Port)
-	if svc.SSLOn {
-		r.Use(func() gin.HandlerFunc {
-			return func(c *gin.Context) {
-				secreMiddleware := secure.New(secure.Options{
-					SSLRedirect: true,
-					SSLHost:     hostPort,
-				})
-				err := secreMiddleware.Process(c.Writer, c.Request)
-				if err != nil {
-					return
-				}
-				c.Next()
-			}
-		}())
-
-		return r.RunTLS(hostPort, svc.CertFile, svc.KeyFile)
-	}
-
-	return r.Run(hostPort)
-}
 
 // TimeStampToString 纳秒时间戳转RFC3339格式的字符串
 func TimeStampToString(t int64) string {

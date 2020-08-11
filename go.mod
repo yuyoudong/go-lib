@@ -8,6 +8,5 @@ require (
 	github.com/json-iterator/go v1.1.10
 	github.com/smartystreets/goconvey v1.6.4
 	github.com/stretchr/testify v1.6.1 // indirect
-	github.com/unrolled/secure v1.0.8
 	gopkg.in/yaml.v2 v2.3.0 // indirect
 )
