@@ -10,9 +10,9 @@ const (
 var (
 	commonErrorI18n = map[int]map[string]string{
 		BadRequest: {
-			Languages[0]: "请求错误",
-			Languages[1]: "请求错误",
-			Languages[2]: "Bad Request",
+			Languages[0]: "参数不合法。",
+			Languages[1]: "參數不合法。",
+			Languages[2]: "Invalid parameter.",
 		},
 		InternalError: {
 			Languages[0]: "内部错误",
