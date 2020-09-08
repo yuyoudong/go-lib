@@ -59,7 +59,7 @@ func ReplyError(c *gin.Context, err error) {
 		body = e.Error()
 	case ExHTTPError:
 		statusCode = e.Status
-		body = e.Body
+		body = e.Error()
 	default:
 		statusCode = http.StatusInternalServerError
 		body = NewHTTPError(e.Error(), InternalError, nil).Error()

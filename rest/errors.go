@@ -75,9 +75,9 @@ func (err HTTPError) Error() string {
 // ExHTTPError 其他服务响应的错误结构体
 type ExHTTPError struct {
 	Status int
-	Body   string
+	Body   []byte
 }
 
 func (err ExHTTPError) Error() string {
-	return err.Body
+	return string(err.Body)
 }
