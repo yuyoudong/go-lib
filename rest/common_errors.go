@@ -5,6 +5,8 @@ const (
 	BadRequest = 400000000
 	// InternalError 通用错误码，服务端内部错误
 	InternalError = 500000000
+	// Unauthorized 通用错误码，未授权或者授权已过期
+	Unauthorized = 401000000
 )
 
 var (
@@ -18,6 +20,11 @@ var (
 			Languages[0]: "内部错误",
 			Languages[1]: "內部錯誤",
 			Languages[2]: "Internal Server Error",
+		},
+		Unauthorized: {
+			Languages[0]: "授权无效",
+			Languages[1]: "授權無效",
+			Languages[2]: "Unauthorized",
 		},
 	}
 )
