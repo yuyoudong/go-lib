@@ -37,8 +37,6 @@ OQE5VFOIXPVTaa25mQIDAQAB
 -----END PUBLIC KEY-----
 `
 
-//go:generate mockgen -package mock -source ../utils/rsa.go -destination ../mock/mock_rsa.go
-
 // RsaInter RSA加解密接口
 type RsaInter interface {
 	Encrypt(data []byte) (string, error)
