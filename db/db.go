@@ -3,10 +3,7 @@ package db
 
 import (
 	"database/sql"
-	"encoding/base64"
 	"fmt"
-
-	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/rsa"
 )
 
 // DBConfig 数据库配置信息
@@ -26,16 +23,9 @@ type DBConfig struct {
 
 // NewDB 新建数据库连接
 func NewDB(dbConfig *DBConfig) (*sql.DB, error) {
-	//数据库密码解密
-	base64Pwd, _ := base64.StdEncoding.DecodeString(dbConfig.Password)
-	pwd, err := rsa.NewRsa().Decrypt(base64Pwd)
-	if nil != err {
-		return nil, err
-	}
-
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&timeout=%ds&readTimeout=%ds&writeTimeout=%ds",
 		dbConfig.User,
-		pwd,
+		dbConfig.Password,
 		dbConfig.Host,
 		dbConfig.Port,
 		dbConfig.Database,
