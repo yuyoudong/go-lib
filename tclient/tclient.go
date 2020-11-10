@@ -4,17 +4,16 @@ package tclient
 import (
 	"reflect"
 	"strconv"
-
 	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/thrift"
 )
 
 // NewTClient 创建thrift客户端
-func NewTClient(newFunc, clientPtrPtr interface{}, ip string, port int) (err error) {
+func NewTClient(newFunc, clientPtrPtr interface{}, ip string, port int) (transport thrift.TTransport, err error) {
 	socket, err := thrift.NewTSocket(ip + ":" + strconv.Itoa(port))
 	if err != nil {
 		return
 	}
-	transport := thrift.NewTBufferedTransport(socket, 8192)
+	transport = thrift.NewTBufferedTransport(socket, 8192)
 	err = transport.Open()
 	if err != nil {
 		return
