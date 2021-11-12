@@ -7,6 +7,8 @@ const (
 	InternalError = 500000000
 	// Unauthorized 通用错误码，未授权或者授权已过期
 	Unauthorized = 401000000
+	// URINotExist 通用错误码，请求URI资源不存在
+	URINotExist = 404000000
 )
 
 var (
@@ -25,6 +27,11 @@ var (
 			Languages[0]: "授权无效",
 			Languages[1]: "授權無效",
 			Languages[2]: "Unauthorized",
+		},
+		URINotExist: {
+			Languages[0]: "请求uri不存在",
+			Languages[1]: "請求uri不存在",
+			Languages[2]: "The request uri does not exist",
 		},
 	}
 )
