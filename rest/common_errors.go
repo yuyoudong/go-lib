@@ -9,6 +9,8 @@ const (
 	Unauthorized = 401000000
 	// URINotExist 通用错误码，请求URI资源不存在
 	URINotExist = 404000000
+	// Forbidden 通用错误码，禁止访问
+	Forbidden = 403000000
 )
 
 var (
@@ -32,6 +34,11 @@ var (
 			Languages[0]: "请求uri不存在",
 			Languages[1]: "請求uri不存在",
 			Languages[2]: "The request uri does not exist",
+		},
+		Forbidden: {
+			Languages[0]: "禁止访问",
+			Languages[1]: "禁止訪問",
+			Languages[2]: "Forbidden",
 		},
 	}
 )
