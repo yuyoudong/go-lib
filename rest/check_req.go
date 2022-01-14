@@ -3,6 +3,7 @@
 package rest
 
 import (
+	"encoding/json"
 	"fmt"
 	"reflect"
 )
@@ -18,6 +19,7 @@ type JSONValueDesc struct {
 	Required  bool
 	Exist     bool
 	ValueDesc map[string]*JSONValueDesc
+	Array     []*JSONValueDesc // 记录数组成员信息，仅用于Slice类型，非Slice类型为nil
 }
 
 // CheckJSONValue 检查请求参数json格式
@@ -40,11 +42,26 @@ func CheckJSONValue(key string, jsonV interface{}, jsonValueDesc *JSONValueDesc)
 		}
 	} else if kind == reflect.Slice {
 		arr := jsonV.([]interface{})
+		jsonValueDesc.Array = make([]*JSONValueDesc, len(arr))
+		// JSON序列化
+		tmpJSON, err := json.Marshal(*jsonValueDesc.ValueDesc["element"])
+		if err != nil {
+			return err
+		}
 		for i, element := range arr {
-			err := CheckJSONValue(fmt.Sprintf(`%s[%d]`, key, i), element, jsonValueDesc.ValueDesc["element"])
+			tmpNewValueDesc := &JSONValueDesc{}
+			// JSON反序列化实现对象深拷贝
+			err = json.Unmarshal(tmpJSON, tmpNewValueDesc)
 			if err != nil {
 				return err
 			}
+
+			err = CheckJSONValue(fmt.Sprintf(`%s[%d]`, key, i), element, tmpNewValueDesc)
+			if err != nil {
+				return err
+			}
+			// 封装成员信息
+			jsonValueDesc.Array[i] = tmpNewValueDesc
 		}
 	}
 	return nil
