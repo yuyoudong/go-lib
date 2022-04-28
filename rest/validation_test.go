@@ -5,9 +5,9 @@ import (
 	"fmt"
 	"testing"
 
+	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/simu"
 	"github.com/go-playground/validator/v10"
 	. "github.com/smartystreets/goconvey/convey"
-	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/simu"
 )
 
 func validationOK(err error) {

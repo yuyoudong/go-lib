@@ -4,7 +4,8 @@ package tclient
 import (
 	"reflect"
 	"strconv"
-	"gitlab.aishu.cn/AnyShareFamily/common/go-lib/thrift"
+
+	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/thrift"
 )
 
 // NewTClient 创建thrift客户端
