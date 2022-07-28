@@ -2,7 +2,7 @@ package  main
 
 import (
     "context"
-    "gitlab.aishu.cn/AnyShareFamily/common/go-lib/tclient"
+    "gitlab.aishu.cn/AnyDream/common/go-lib/tclient"
     "xxx/tapi/sharemgnt"
     "fmt"
 )

@@ -1,4 +1,4 @@
-module devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib
+module devops.aishu.cn/AISHUDevOps/AnyDream/_git/go-lib
 
 go 1.13
 

@@ -5,7 +5,7 @@ import (
 	"reflect"
 	"strconv"
 
-	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/thrift"
+	"devops.aishu.cn/AISHUDevOps/AnyDream/_git/go-lib/thrift"
 )
 
 // NewTClient 创建thrift客户端
