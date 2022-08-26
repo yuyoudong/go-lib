@@ -4,6 +4,8 @@ package db
 import (
 	"database/sql"
 	"fmt"
+
+	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/util"
 )
 
 // DBConfig 数据库配置信息
@@ -23,6 +25,7 @@ type DBConfig struct {
 
 // NewDB 新建数据库连接
 func NewDB(dbConfig *DBConfig) (*sql.DB, error) {
+	dbConfig.Host = util.ParseHost(dbConfig.Host)
 	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&timeout=%ds&readTimeout=%ds&writeTimeout=%ds",
 		dbConfig.User,
 		dbConfig.Password,
