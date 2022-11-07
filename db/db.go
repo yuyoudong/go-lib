@@ -4,6 +4,12 @@ package db
 import (
 	"database/sql"
 	"fmt"
+	"time"
+)
+
+const (
+	// ConnMaxLifeTime 连接最大存活周期 0.5h，超过之后不再复用
+	ConnMaxLifeTime = 1800
 )
 
 // DBConfig 数据库配置信息
@@ -44,6 +50,8 @@ func NewDB(dbConfig *DBConfig) (*sql.DB, error) {
 	}
 	// If n <= 0, then there is no limit on the number of open connections. The default is 0 (unlimited).
 	db.SetMaxOpenConns(dbConfig.MaxOpenConns)
+	// wait_timeout of mysql set by anyshare is 3600s, maxLifetime should be shorter than wait_timeout, general recommended setting is wait_timeout/2
+	db.SetConnMaxLifetime(time.Second * time.Duration(ConnMaxLifeTime))
 
 	// Ping verifies a connection to the database is still alive, establishing a connection if necessary.
 	if err := db.Ping(); err != nil {
