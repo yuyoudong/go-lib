@@ -31,12 +31,14 @@ type TSocket struct {
 	timeout time.Duration
 }
 
+const defaultTimeout time.Duration = time.Second * 40
+
 // NewTSocket creates a net.Conn-backed TTransport, given a host and port
 //
 // Example:
 // 	trans, err := thrift.NewTSocket("localhost:9090")
 func NewTSocket(hostPort string) (*TSocket, error) {
-	return NewTSocketTimeout(hostPort, 0)
+	return NewTSocketTimeout(hostPort, defaultTimeout)
 }
 
 // NewTSocketTimeout creates a net.Conn-backed TTransport, given a host and port
