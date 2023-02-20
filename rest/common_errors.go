@@ -11,6 +11,8 @@ const (
 	URINotExist = 404000000
 	// Forbidden 通用错误码，禁止访问
 	Forbidden = 403000000
+	// Conflict 通用错误码，资源冲突
+	Conflict = 409000000
 )
 
 var (
@@ -39,6 +41,11 @@ var (
 			Languages[0]: "禁止访问",
 			Languages[1]: "禁止訪問",
 			Languages[2]: "Forbidden",
+		},
+		Conflict: {
+			Languages[0]: "资源冲突",
+			Languages[1]: "資源衝突",
+			Languages[2]: "Conflict",
 		},
 	}
 )
