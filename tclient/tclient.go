@@ -4,13 +4,19 @@ package tclient
 import (
 	"reflect"
 	"strconv"
+	"time"
 
 	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/thrift"
 )
 
 // NewTClient 创建thrift客户端
 func NewTClient(newFunc, clientPtrPtr interface{}, ip string, port int) (transport thrift.TTransport, err error) {
-	socket, err := thrift.NewTSocket(ip + ":" + strconv.Itoa(port))
+	return NewTClientTimeout(newFunc, clientPtrPtr, ip, port, 0)
+}
+
+// NewTClientTimeout 创建thrift客户端
+func NewTClientTimeout(newFunc, clientPtrPtr interface{}, ip string, port, timeout int) (transport thrift.TTransport, err error) {
+	socket, err := thrift.NewTSocketTimeout(ip+":"+strconv.Itoa(port), time.Second*time.Duration(timeout))
 	if err != nil {
 		return
 	}
