@@ -3,6 +3,7 @@ module devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib
 go 1.13
 
 require (
+	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/proton-rds-sdk-go v0.0.1
 	github.com/agiledragon/gomonkey v2.0.2+incompatible
 	github.com/gin-gonic/gin v1.6.3
 	github.com/go-playground/assert v1.2.1
