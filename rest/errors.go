@@ -51,20 +51,44 @@ func Register(langRes map[int]map[string]string) {
 
 // HTTPError 服务错误结构体
 type HTTPError struct {
-	Cause   string                 `json:"cause"`
-	Code    int                    `json:"code"`
-	Message string                 `json:"message"`
-	Detail  map[string]interface{} `json:"detail,omitempty"`
+	Cause       string                 `json:"cause"`
+	Code        int                    `json:"code"`
+	Message     string                 `json:"message"`
+	Detail      map[string]interface{} `json:"detail,omitempty"`
+	Description string                 `json:"description,omitempty"`
+	Solution    string                 `json:"solution,omitempty"`
+}
+
+// SetErrAttribute 设置参数
+type SetErrAttribute func(*HTTPError)
+
+// SetDescription 设置description参数
+func SetDescription(description string) SetErrAttribute {
+	return func(err *HTTPError) {
+		err.Description = description
+	}
+}
+
+// SetSolution 设置solution参数
+func SetSolution(solution string) SetErrAttribute {
+	return func(err *HTTPError) {
+		err.Solution = solution
+	}
 }
 
 // NewHTTPError 新建一个HTTPError
-func NewHTTPError(cause string, code int, detail map[string]interface{}) *HTTPError {
-	return &HTTPError{
+func NewHTTPError(cause string, code int, detail map[string]interface{}, params ...SetErrAttribute) *HTTPError {
+	httpError := &HTTPError{
 		Cause:   cause,
 		Code:    code,
 		Message: code2Message[code],
 		Detail:  detail,
 	}
+	for _, p := range params {
+		p(httpError)
+	}
+
+	return httpError
 }
 
 func (err HTTPError) Error() string {
