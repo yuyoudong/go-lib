@@ -1,7 +1,7 @@
 package  main
 
 import (
-    "gitlab.aishu.cn/AnyShareFamily/common/go-lib/tclient"
+    "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/tclient"
     "xxx/tapi/sharemgnt"
     "fmt"
 )
