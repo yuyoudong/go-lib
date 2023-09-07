@@ -6,6 +6,7 @@ import (
 	"fmt"
 
 	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/util"
+	_ "github.com/mattn/go-sqlite3"
 )
 
 // DBConfig 数据库配置信息
@@ -26,7 +27,7 @@ type DBConfig struct {
 // NewDB 新建数据库连接
 func NewDB(dbConfig *DBConfig) (*sql.DB, error) {
 	dbConfig.Host = util.ParseHost(dbConfig.Host)
-	dsn := fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&timeout=%ds&readTimeout=%ds&writeTimeout=%ds",
+	fmt.Sprintf("%s:%s@tcp(%s:%d)/%s?charset=%s&timeout=%ds&readTimeout=%ds&writeTimeout=%ds",
 		dbConfig.User,
 		dbConfig.Password,
 		dbConfig.Host,
@@ -41,7 +42,7 @@ func NewDB(dbConfig *DBConfig) (*sql.DB, error) {
 	// The returned DB is safe for concurrent use by multiple goroutines and maintains its own pool of idle connections.
 	// Thus, the Open function should be called just once.
 	// It is rarely necessary to close a DB.
-	db, err := sql.Open(dbConfig.DriverName, dsn)
+	db, err := sql.Open("sqlite3", "file::memory:?cache=shared")
 	if err != nil {
 		return nil, err
 	}
