@@ -1,5 +1,7 @@
 package rest
 
+import "log"
+
 const (
 	// BadRequest 通用错误码，客户端请求错误
 	BadRequest = 400000000
@@ -51,5 +53,6 @@ var (
 )
 
 func init() {
+	log.Println("go-lib rest init is called")
 	Register(commonErrorI18n)
 }
