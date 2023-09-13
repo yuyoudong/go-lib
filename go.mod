@@ -1,6 +1,6 @@
 module devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib
 
-go 1.21
+go 1.20
 
 require (
 	github.com/agiledragon/gomonkey v2.0.2+incompatible
