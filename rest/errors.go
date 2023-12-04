@@ -63,6 +63,7 @@ type HTTPError struct {
 type SetErrAttribute func(*HTTPError)
 
 // SetDescription 设置description参数
+// Deprecated: 如需设置 Description, 请使用 NewHTTPErrorV2
 func SetDescription(description string) SetErrAttribute {
 	return func(err *HTTPError) {
 		err.Description = description
@@ -74,6 +75,30 @@ func SetSolution(solution string) SetErrAttribute {
 	return func(err *HTTPError) {
 		err.Solution = solution
 	}
+}
+
+// SetDetail 设置detail参数
+func SetDetail(detail map[string]interface{}) SetErrAttribute {
+	return func(e *HTTPError) {
+		e.Detail = detail
+	}
+}
+
+// NewHTTPErrorV2 新建一个HTTPError
+func NewHTTPErrorV2(code int, description string, setters ...SetErrAttribute) *HTTPError {
+	e := &HTTPError{
+		Code:        code,
+		Message:     code2Message[code],
+		Cause:       description,
+		Description: description,
+	}
+
+	// 设置可选属性
+	for _, setter := range setters {
+		setter(e)
+	}
+
+	return e
 }
 
 // NewHTTPError 新建一个HTTPError
