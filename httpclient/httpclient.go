@@ -23,6 +23,8 @@ import (
 type HTTPClient interface {
 	Get(ctx context.Context, url string, headers map[string]string) (respParam interface{}, err error)
 	Post(ctx context.Context, url string, headers map[string]string, reqParam interface{}) (respCode int, respParam interface{}, err error)
+	// respHeaders带有返回报头
+	PostEx(ctx context.Context, url string, headers map[string]string, reqParam interface{}) (respCode int, respHeaders map[string]string, respParam interface{}, err error)
 	Put(ctx context.Context, url string, headers map[string]string, reqParam interface{}) (respCode int, respParam interface{}, err error)
 	Delete(ctx context.Context, url string, headers map[string]string) (respParam interface{}, err error)
 }
@@ -219,4 +221,93 @@ func (c *httpClient) addHeaders(req *http.Request, headers map[string]string) {
 			req.Header.Add(k, v)
 		}
 	}
+}
+
+// 返回 header
+func (c *httpClient) httpDoV2(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respHeaders map[string]string, respParam interface{}, err error) {
+	var resp *http.Response
+	if c.client == nil {
+		return 0, nil, nil, errors.New("http client is unavailable")
+	}
+	c.trace.SetClientSpanName("http " + req.Method + " 接口调用")
+	ctx, span := c.trace.AddClientTrace(ctx)
+	defer func() {
+		span.SetAttributes(attribute.String("request.method", req.Method))
+		span.SetAttributes(attribute.String("request.url", req.URL.String()))
+		// var respBody map[string]interface{}
+		if resp != nil {
+			span.SetAttributes(attribute.String("response.statusCode", fmt.Sprintf("%v", resp.StatusCode)))
+			if respParam != nil {
+				if str, ok := respParam.(string); ok {
+					span.SetAttributes(attribute.String("response.body", str))
+				} else {
+					span.SetAttributes(attribute.String("response.body", fmt.Sprintf("%v", respParam)))
+				}
+			}
+		}
+		c.trace.TelemetrySpanEnd(span, err)
+	}()
+
+	c.addHeaders(req, headers)
+
+	resp, err = c.client.Do(req)
+	if err != nil {
+		return
+	}
+	defer func() {
+		closeErr := resp.Body.Close()
+		if closeErr != nil {
+			log.NewLogger().Errorln(closeErr)
+		}
+	}()
+	body, err := io.ReadAll(resp.Body)
+	respCode = resp.StatusCode
+	if (respCode < http.StatusOK) || (respCode >= http.StatusMultipleChoices) {
+		httpErr := rest.HTTPError{}
+		err = jsoniter.Unmarshal(body, &httpErr)
+		if err != nil {
+			// Unmarshal失败时转成内部错误, body为空Unmarshal失败
+			err = fmt.Errorf("code:%v,header:%v,body:%v", respCode, resp.Header, string(body))
+		} else {
+			err = rest.ExHTTPError{
+				Body:   body,
+				Status: respCode,
+			}
+		}
+		return
+	}
+
+	respHeaders = map[string]string{
+		"x-request-id": resp.Header.Get("x-request-id"),
+	}
+
+	if len(body) != 0 {
+		err = jsoniter.Unmarshal(body, &respParam)
+	}
+
+	return
+}
+
+// Post http client post
+func (c *httpClient) PostEx(ctx context.Context, url string, headers map[string]string, reqParam interface{}) (respCode int, respHeaders map[string]string, respParam interface{}, err error) {
+	var reqBody []byte
+	switch v := reqParam.(type) {
+	case []byte:
+		reqBody = v
+	case string:
+		reqBody = []byte(v)
+	default:
+		reqBody, err = jsoniter.Marshal(reqParam)
+		if err != nil {
+			return
+		}
+	}
+
+	req, err := http.NewRequest("POST", url, bytes.NewReader(reqBody))
+	if err != nil {
+		return
+	}
+
+	respCode, respHeaders, respParam, err = c.httpDoV2(ctx, req, headers)
+	return
 }
