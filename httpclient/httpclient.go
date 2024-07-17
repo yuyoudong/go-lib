@@ -102,8 +102,11 @@ func (c *httpClient) Get(ctx context.Context, url string, headers map[string]str
 	if err != nil {
 		return
 	}
-
+	fmt.Println(ctx.Value("request id"), " Get begin")
 	_, respParam, err = c.httpDo(ctx, req, headers)
+	length := headers["Content-Length"]
+	fmt.Println(ctx.Value("request id"), " Content-Length: ", length)
+	fmt.Println(ctx.Value("request id"), " Get end")
 	return
 }
 
@@ -208,8 +211,15 @@ func (c *httpClient) httpDo(ctx context.Context, req *http.Request, headers map[
 		return
 	}
 
+	fmt.Println(ctx.Value("request id"), " body length: ", len(body))
 	if len(body) != 0 {
+		fmt.Println(ctx.Value("request id"), "Unmarshal begin")
 		err = jsoniter.Unmarshal(body, &respParam)
+		if err != nil {
+			fmt.Println(ctx.Value("request id"), "------")
+			return
+		}
+		fmt.Println(ctx.Value("request id"), "Unmarshal end")
 	}
 
 	return
