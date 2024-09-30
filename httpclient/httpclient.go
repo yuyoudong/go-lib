@@ -77,7 +77,7 @@ func NewHTTPClient(trace observable.Tracer) HTTPClient {
 }
 
 // NewHTTPClientEx 创建HTTP客户端对象, 自定义超时时间
-func NewHTTPClientEx(timeout time.Duration) HTTPClient {
+func NewHTTPClientEx(timeout time.Duration, trace observable.Tracer) HTTPClient {
 	return &httpClient{
 		client: &http.Client{
 			CheckRedirect: func(req *http.Request, via []*http.Request) error {
@@ -93,6 +93,7 @@ func NewHTTPClientEx(timeout time.Duration) HTTPClient {
 			},
 			Timeout: timeout * time.Second,
 		},
+		trace: trace,
 	}
 }
 
