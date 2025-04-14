@@ -12,6 +12,7 @@ import (
 	"sync"
 	"time"
 
+	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
 	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/log"
 	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/observable"
 	"devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/rest"
@@ -156,77 +157,7 @@ func (c *httpClient) Delete(ctx context.Context, url string, headers map[string]
 	return
 }
 
-func (c *httpClient) httpDo(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respParam interface{}, err error) {
-	var resp *http.Response
-	if c.client == nil {
-		return 0, nil, errors.New("http client is unavailable")
-	}
-	c.trace.SetClientSpanName("http " + req.Method + " 接口调用")
-	ctx, span := c.trace.AddClientTrace(ctx)
-	defer func() {
-		span.SetAttributes(attribute.String("request.method", req.Method))
-		span.SetAttributes(attribute.String("request.url", req.URL.String()))
-		// var respBody map[string]interface{}
-		if resp != nil {
-			span.SetAttributes(attribute.String("response.statusCode", fmt.Sprintf("%v", resp.StatusCode)))
-			if respParam != nil {
-				if str, ok := respParam.(string); ok {
-					span.SetAttributes(attribute.String("response.body", str))
-				} else {
-					span.SetAttributes(attribute.String("response.body", fmt.Sprintf("%v", respParam)))
-				}
-			}
-		}
-		c.trace.TelemetrySpanEnd(span, err)
-	}()
-
-	c.addHeaders(req, headers)
-
-	resp, err = c.client.Do(req)
-	if err != nil {
-		return
-	}
-	defer func() {
-		closeErr := resp.Body.Close()
-		if closeErr != nil {
-			log.NewLogger().Errorln(closeErr)
-		}
-	}()
-	body, err := io.ReadAll(resp.Body)
-	respCode = resp.StatusCode
-	if (respCode < http.StatusOK) || (respCode >= http.StatusMultipleChoices) {
-		httpErr := rest.HTTPError{}
-		err = jsoniter.Unmarshal(body, &httpErr)
-		if err != nil {
-			// Unmarshal失败时转成内部错误, body为空Unmarshal失败
-			err = fmt.Errorf("code:%v,header:%v,body:%v", respCode, resp.Header, string(body))
-		} else {
-			err = rest.ExHTTPError{
-				Body:   body,
-				Status: respCode,
-			}
-		}
-		return
-	}
-
-	if len(body) != 0 {
-		err = jsoniter.Unmarshal(body, &respParam)
-	}
-
-	return
-}
-
-func (c *httpClient) addHeaders(req *http.Request, headers map[string]string) {
-	for k, v := range headers {
-		if len(v) > 0 {
-			req.Header.Add(k, v)
-		}
-	}
-}
-
-// 返回 header
-func (c *httpClient) httpDoV2(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respHeaders map[string]string, respParam interface{}, err error) {
-	var resp *http.Response
+func (c *httpClient) httpDoCommon(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respParam interface{}, resp *http.Response, err error) {
 	if c.client == nil {
 		return 0, nil, nil, errors.New("http client is unavailable")
 	}
@@ -262,24 +193,20 @@ func (c *httpClient) httpDoV2(ctx context.Context, req *http.Request, headers ma
 		}
 	}()
 	body, err := io.ReadAll(resp.Body)
+	if err != nil {
+		return
+	}
 	respCode = resp.StatusCode
 	if (respCode < http.StatusOK) || (respCode >= http.StatusMultipleChoices) {
-		httpErr := rest.HTTPError{}
-		err = jsoniter.Unmarshal(body, &httpErr)
+		data := make(map[string]interface{})
+		err = jsoniter.Unmarshal(body, &data)
 		if err != nil {
 			// Unmarshal失败时转成内部错误, body为空Unmarshal失败
 			err = fmt.Errorf("code:%v,header:%v,body:%v", respCode, resp.Header, string(body))
-		} else {
-			err = rest.ExHTTPError{
-				Body:   body,
-				Status: respCode,
-			}
+			return
 		}
+		err = c.parseError(data)
 		return
-	}
-
-	respHeaders = map[string]string{
-		"x-request-id": resp.Header.Get("x-request-id"),
 	}
 
 	if len(body) != 0 {
@@ -287,6 +214,80 @@ func (c *httpClient) httpDoV2(ctx context.Context, req *http.Request, headers ma
 	}
 
 	return
+}
+
+func (c *httpClient) httpDo(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respParam interface{}, err error) {
+	respCode, respParam, _, err = c.httpDoCommon(ctx, req, headers)
+	return
+}
+
+func (c *httpClient) addHeaders(req *http.Request, headers map[string]string) {
+	for k, v := range headers {
+		if len(v) > 0 {
+			req.Header.Add(k, v)
+		}
+	}
+}
+
+// 返回 header
+func (c *httpClient) httpDoV2(ctx context.Context, req *http.Request, headers map[string]string) (respCode int, respHeaders map[string]string, respParam interface{}, err error) {
+	respCode, respParam, resp, err := c.httpDoCommon(ctx, req, headers)
+	if err != nil {
+		return
+	}
+	respHeaders = map[string]string{
+		"x-request-id": resp.Header.Get("x-request-id"),
+	}
+	return
+}
+
+func (c *httpClient) parseError(data map[string]interface{}) (err error) {
+	var description, solution string
+	var detail map[string]interface{}
+
+	if val, ok := data["description"].(string); ok {
+		description = val
+	}
+
+	if val, ok := data["solution"].(string); ok {
+		solution = val
+	}
+
+	if val, ok := data["detail"].(map[string]interface{}); ok {
+		detail = val
+	}
+
+	switch code := data["code"].(type) {
+	case string:
+		var link string
+		if val, ok := data["link"].(string); ok {
+			link = val
+		}
+		err = &errorv2.Error{
+			Code:        code,
+			Description: description,
+			Solution:    solution,
+			Detail:      detail,
+			Link:        link,
+		}
+	case float64:
+		var cause, message string
+		if val, ok := data["cause"].(string); ok {
+			cause = val
+		}
+		if val, ok := data["message"].(string); ok {
+			message = val
+		}
+		err = &rest.HTTPError{
+			Cause:       cause,
+			Code:        int(code),
+			Message:     message,
+			Detail:      detail,
+			Description: description,
+			Solution:    solution,
+		}
+	}
+	return err
 }
 
 // Post http client post

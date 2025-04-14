@@ -3,6 +3,7 @@ package rest
 import (
 	"fmt"
 
+	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
 	jsoniter "github.com/json-iterator/go"
 )
 
@@ -14,6 +15,15 @@ var (
 var (
 	i18n         = make(map[int]map[string]string)
 	code2Message = make(map[int]string)
+	intCodeToStr = map[int]string{
+		400: errorv2.PublicBadRequest,
+		401: errorv2.PublicUnauthorized,
+		403: errorv2.PublicForbidden,
+		404: errorv2.PublicNotFound,
+		409: errorv2.PublicConflict,
+		500: errorv2.PublicInternalServerError,
+		503: errorv2.PublicServiceUnavailable,
+	}
 )
 
 // SetLang 设置语言
@@ -57,6 +67,8 @@ type HTTPError struct {
 	Detail      map[string]interface{} `json:"detail,omitempty"`
 	Description string                 `json:"description,omitempty"`
 	Solution    string                 `json:"solution,omitempty"`
+	CodeStr     string
+	useCodeStr  bool
 }
 
 // SetErrAttribute 设置参数
@@ -84,8 +96,17 @@ func SetDetail(detail map[string]interface{}) SetErrAttribute {
 	}
 }
 
+// SetCodeStr 设置codeStr
+func SetCodeStr(codeStr string) SetErrAttribute {
+	errorv2.CheckCodeValid(codeStr)
+	return func(e *HTTPError) {
+		e.CodeStr = codeStr
+	}
+}
+
 // NewHTTPErrorV2 新建一个HTTPError
 func NewHTTPErrorV2(code int, description string, setters ...SetErrAttribute) *HTTPError {
+	checkCodeValid(code)
 	e := &HTTPError{
 		Code:        code,
 		Message:     code2Message[code],
@@ -103,6 +124,7 @@ func NewHTTPErrorV2(code int, description string, setters ...SetErrAttribute) *H
 
 // NewHTTPError 新建一个HTTPError
 func NewHTTPError(cause string, code int, detail map[string]interface{}, params ...SetErrAttribute) *HTTPError {
+	checkCodeValid(code)
 	httpError := &HTTPError{
 		Cause:   cause,
 		Code:    code,
@@ -116,9 +138,36 @@ func NewHTTPError(cause string, code int, detail map[string]interface{}, params 
 	return httpError
 }
 
-func (err HTTPError) Error() string {
-	errstr, _ := jsoniter.Marshal(err)
-	return string(errstr)
+func (e *HTTPError) Error() string {
+	data := map[string]interface{}{
+		"cause": e.Cause,
+	}
+	if len(e.Detail) != 0 {
+		data["detail"] = e.Detail
+	}
+	if e.Description != "" {
+		data["description"] = e.Description
+	}
+	if e.Solution != "" {
+		data["solution"] = e.Solution
+	}
+
+	if e.useCodeStr {
+		// 使用NewXXX方法创建HTTPError实例时已经检查了code合法性
+		if len(e.CodeStr) == 0 {
+			data["code"] = intCodeToStr[e.Code/1e6]
+		} else {
+			data["code"] = e.CodeStr
+		}
+	} else {
+		data["code"] = e.Code
+		data["message"] = e.Message
+	}
+	errStr, err := jsoniter.Marshal(data)
+	if err != nil {
+		panic(err)
+	}
+	return string(errStr)
 }
 
 // ExHTTPError 其他服务响应的错误结构体
@@ -129,4 +178,15 @@ type ExHTTPError struct {
 
 func (err ExHTTPError) Error() string {
 	return string(err.Body)
+}
+
+// checkCodeValid 检查错误码是否合法
+func checkCodeValid(code int) {
+	if code < BadRequest || code >= 600000000 {
+		panic("the parameter 'code' length should be 9")
+	}
+	digit := code / 1e6
+	if _, isExist := intCodeToStr[digit]; !isExist {
+		panic("the first three digits of 'code' should be one of 400/401/403/404/409/500/503")
+	}
 }

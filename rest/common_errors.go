@@ -3,8 +3,8 @@ package rest
 const (
 	// BadRequest 通用错误码，客户端请求错误
 	BadRequest = 400000000
-	// InternalError 通用错误码，服务端内部错误
-	InternalError = 500000000
+	// InternalServerError 通用错误码，服务端内部错误
+	InternalServerError = 500000000
 	// Unauthorized 通用错误码，未授权或者授权已过期
 	Unauthorized = 401000000
 	// URINotExist 通用错误码，请求URI资源不存在
@@ -22,7 +22,7 @@ var (
 			Languages[1]: "參數不合法。",
 			Languages[2]: "Invalid parameter.",
 		},
-		InternalError: {
+		InternalServerError: {
 			Languages[0]: "内部错误",
 			Languages[1]: "內部錯誤",
 			Languages[2]: "Internal Server Error",
