@@ -1,7 +1,7 @@
 package simu
 
 import (
-	"github.com/agiledragon/gomonkey"
+	"github.com/agiledragon/gomonkey/v2"
 	jsoniter "github.com/json-iterator/go"
 )
 

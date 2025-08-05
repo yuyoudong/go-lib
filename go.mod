@@ -3,8 +3,8 @@ module devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib
 go 1.23.0
 
 require (
-	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/v2 v2.9.1
-	github.com/agiledragon/gomonkey v2.0.2+incompatible
+	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/exporter/v2 v2.9.2
+	github.com/agiledragon/gomonkey/v2 v2.13.0
 	github.com/gin-gonic/gin v1.10.1-0.20250411160059-49e9137c68e6
 	github.com/go-playground/assert v1.2.1
 	github.com/go-playground/validator/v10 v10.26.1-0.20250416212006-c3fc72e18236
@@ -20,7 +20,7 @@ require (
 require (
 	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/event/v2 v2.9.1 // indirect
 	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/TelemetrySDK-Go.git/span/v2 v2.9.1 // indirect
-	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/proton-mq-go v1.8.2-for-ar-rm-cgo // indirect
+	devops.aishu.cn/AISHUDevOps/ONE-Architecture/_git/proton-mq-go v1.8.3-for-ar-rm-cgo // indirect
 	github.com/avast/retry-go v3.0.0+incompatible // indirect
 	github.com/bytedance/sonic v1.13.1 // indirect
 	github.com/bytedance/sonic/loader v0.2.4 // indirect
