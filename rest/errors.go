@@ -139,29 +139,44 @@ func NewHTTPError(cause string, code int, detail map[string]interface{}, params 
 }
 
 func (e *HTTPError) Error() string {
-	data := map[string]interface{}{
-		"cause": e.Cause,
-	}
+	data := make(map[string]interface{})
 	if len(e.Detail) != 0 {
 		data["detail"] = e.Detail
-	}
-	if e.Description != "" {
-		data["description"] = e.Description
 	}
 	if e.Solution != "" {
 		data["solution"] = e.Solution
 	}
-
 	if e.useCodeStr {
 		// 使用NewXXX方法创建HTTPError实例时已经检查了code合法性
 		if len(e.CodeStr) == 0 {
 			data["code"] = intCodeToStr[e.Code/1e6]
+			// 保留原始code、cause，用于追溯原始错误
+			if data["detail"] == nil {
+				data["detail"] = make(map[string]interface{})
+			}
+			detail := data["detail"].(map[string]interface{})
+			detail["original_code_cause"] = fmt.Sprintf("code: %d, cause: %s", e.Code, e.Cause)
 		} else {
 			data["code"] = e.CodeStr
+		}
+		if e.Description != "" {
+			data["description"] = e.Description
+		} else {
+			// description 会用于 UI 交互，所以这里在给 description 赋值时，考虑了国际化的问题。
+			// 最初的想法是，ReplyError 时从报头中取出 x-language 字段，并在 HTTPError 中增加一个字段存储 x-language，
+			// 根据 code、language 从 i18n 中取出对应的 message 赋给 description。
+			// 但这种做法存在一个问题，i18n 是服务启动时调用 Register 函数进行注册的，即 code 对应的 message 仅在本服务中有定义。
+			// 当服务 A 调用 c++ 的服务 B，由于目前 c++ 服务未适配新错误码规范，服务 A 原样抛转服务 B 的错误时，服务 A 并没有服务 B 关于特定 code 对应的 message信息，无法完成转换，
+			// 所以这里直接使用 e.Message 作为 description。
+			data["description"] = e.Message
 		}
 	} else {
 		data["code"] = e.Code
 		data["message"] = e.Message
+		data["cause"] = e.Cause
+		if e.Description != "" {
+			data["description"] = e.Description
+		}
 	}
 	errStr, err := jsoniter.Marshal(data)
 	if err != nil {
