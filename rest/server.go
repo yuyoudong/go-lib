@@ -22,6 +22,7 @@ var (
 		errorv2.Forbidden:           403,
 		errorv2.NotFound:            404,
 		errorv2.Conflict:            409,
+		errorv2.ContentTooLarge:     413,
 		errorv2.InternalServerError: 500,
 		errorv2.ServiceUnavailable:  503,
 	}

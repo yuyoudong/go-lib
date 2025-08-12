@@ -22,6 +22,8 @@ const (
 	NotFound = "NotFound"
 	// Conflict 资源冲突
 	Conflict = "Conflict"
+	// ContentTooLarge 请求实体超出了服务器定义的限制
+	ContentTooLarge = "ContentTooLarge"
 )
 
 const (
@@ -42,6 +44,8 @@ const (
 	PublicNotFound = prefix + NotFound
 	// PublicConflict 通用错误码，资源冲突
 	PublicConflict = prefix + Conflict
+	// PublicContentTooLarge 通用错误码，请求实体超出了服务器定义的限制
+	PublicContentTooLarge = prefix + ContentTooLarge
 )
 
 const (
@@ -53,13 +57,14 @@ const (
 
 var (
 	codesSet = map[string]struct{}{
-		BadRequest:          struct{}{},
-		Unauthorized:        struct{}{},
-		Forbidden:           struct{}{},
-		NotFound:            struct{}{},
-		Conflict:            struct{}{},
-		InternalServerError: struct{}{},
-		ServiceUnavailable:  struct{}{},
+		BadRequest:          {},
+		Unauthorized:        {},
+		Forbidden:           {},
+		NotFound:            {},
+		Conflict:            {},
+		InternalServerError: {},
+		ServiceUnavailable:  {},
+		ContentTooLarge:     {},
 	}
 )
 

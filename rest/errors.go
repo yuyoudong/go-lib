@@ -2,6 +2,8 @@ package rest
 
 import (
 	"fmt"
+	"strconv"
+	"strings"
 
 	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
 	jsoniter "github.com/json-iterator/go"
@@ -21,6 +23,7 @@ var (
 		403: errorv2.PublicForbidden,
 		404: errorv2.PublicNotFound,
 		409: errorv2.PublicConflict,
+		413: errorv2.ContentTooLarge,
 		500: errorv2.PublicInternalServerError,
 		503: errorv2.PublicServiceUnavailable,
 	}
@@ -202,6 +205,11 @@ func checkCodeValid(code int) {
 	}
 	digit := code / 1e6
 	if _, isExist := intCodeToStr[digit]; !isExist {
-		panic("the first three digits of 'code' should be one of 400/401/403/404/409/500/503")
+		codes := make([]string, 0, len(intCodeToStr))
+		for intCode := range intCodeToStr {
+			codes = append(codes, strconv.Itoa(intCode))
+		}
+		codesStr := strings.Join(codes, "/")
+		panic("the first three digits of 'code' should be one of " + codesStr)
 	}
 }
