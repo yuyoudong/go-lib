@@ -15,19 +15,6 @@ import (
 
 const strErrorCode = "string"
 
-var (
-	strCodeToInt = map[string]int{
-		errorv2.BadRequest:          400,
-		errorv2.Unauthorized:        401,
-		errorv2.Forbidden:           403,
-		errorv2.NotFound:            404,
-		errorv2.Conflict:            409,
-		errorv2.ContentTooLarge:     413,
-		errorv2.InternalServerError: 500,
-		errorv2.ServiceUnavailable:  503,
-	}
-)
-
 // TimeStampToString 纳秒时间戳转RFC3339格式的字符串
 func TimeStampToString(t int64) string {
 	const num int64 = 1e9
@@ -85,7 +72,7 @@ func ReplyError(c *gin.Context, err error) {
 		body = e.Error()
 	case *errorv2.Error:
 		strCode := strings.Split(e.Code, ".")[1]
-		statusCode = strCodeToInt[strCode]
+		statusCode = errorv2.StrCodeToStatusCode(strCode)
 		body = e.Error()
 	default:
 		tmpErr := NewHTTPError(e.Error(), InternalServerError, nil)
@@ -131,7 +118,7 @@ func ReplyErrorV2(c *gin.Context, err error) {
 		body = e.Error()
 	case *errorv2.Error:
 		strCode := strings.Split(e.Code, ".")[1]
-		statusCode = strCodeToInt[strCode]
+		statusCode = errorv2.StrCodeToStatusCode(strCode)
 		body = e.Error()
 	default:
 		statusCode = http.StatusInternalServerError

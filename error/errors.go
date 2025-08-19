@@ -1,79 +1,117 @@
-// Package error
 package error
 
 import (
+	"fmt"
+	"net/http"
+	"strconv"
 	"strings"
 
 	jsoniter "github.com/json-iterator/go"
 )
 
+// 错误码格式：
+//   - 公共错误码：Public.<错误标识>
+//   - 具体错误码：<服务名>.<错误标识>.<错误说明>
+
+// 错误标识
+// FIXME: RequestTimeout 和 UnsupportedMediaType 在 DocSet 中的实际使用场景
+// 与 HTTP 状态码的语义不匹配，为避免意料之外的破坏性变更，此处增加对这两个错误码的支持。
 const (
-	prefix = "Public."
+	BadRequest           = "BadRequest"           // 400 [http.StatusBadRequest]
+	Unauthorized         = "Unauthorized"         // 401 [http.StatusUnauthorized]
+	Forbidden            = "Forbidden"            // 403 [http.StatusForbidden]
+	NotFound             = "NotFound"             // 404 [http.StatusNotFound]
+	RequestTimeout       = "RequestTimeout"       // 408 [http.StatusRequestTimeout]
+	Conflict             = "Conflict"             // 409 [http.StatusConflict]
+	ContentTooLarge      = "ContentTooLarge"      // 413 [http.StatusRequestEntityTooLarge]
+	UnsupportedMediaType = "UnsupportedMediaType" // 415 [http.StatusUnsupportedMediaType]
+
+	InternalServerError = "InternalServerError" // 500 [http.StatusInternalServerError]
+	ServiceUnavailable  = "ServiceUnavailable"  // 503 [http.StatusServiceUnavailable]
 )
 
-const (
-	// BadRequest 客户端请求错误
-	BadRequest = "BadRequest"
-	// Unauthorized 未授权或者授权已过期
-	Unauthorized = "Unauthorized"
-	// Forbidden 禁止访问
-	Forbidden = "Forbidden"
-	// NotFound 请求URI资源不存在
-	NotFound = "NotFound"
-	// Conflict 资源冲突
-	Conflict = "Conflict"
-	// ContentTooLarge 请求实体超出了服务器定义的限制
-	ContentTooLarge = "ContentTooLarge"
-)
+// strCodeStatusCodeMap 错误标识到HTTP状态码的映射
+var strCodeStatusCodeMap = map[string]int{
+	BadRequest:           http.StatusBadRequest,
+	Unauthorized:         http.StatusUnauthorized,
+	Forbidden:            http.StatusForbidden,
+	NotFound:             http.StatusNotFound,
+	RequestTimeout:       http.StatusRequestTimeout,
+	Conflict:             http.StatusConflict,
+	ContentTooLarge:      http.StatusRequestEntityTooLarge,
+	UnsupportedMediaType: http.StatusUnsupportedMediaType,
 
-const (
-	// InternalServerError 服务端内部错误
-	InternalServerError = "InternalServerError"
-	// ServiceUnavailable 服务器暂时不可用
-	ServiceUnavailable = "ServiceUnavailable"
-)
+	InternalServerError: http.StatusInternalServerError,
+	ServiceUnavailable:  http.StatusServiceUnavailable,
+}
 
-const (
-	// PublicBadRequest 通用错误码，客户端请求错误
-	PublicBadRequest = prefix + BadRequest
-	// PublicUnauthorized 通用错误码，未授权或者授权已过期
-	PublicUnauthorized = prefix + Unauthorized
-	// PublicForbidden 通用错误码，禁止访问
-	PublicForbidden = prefix + Forbidden
-	// PublicNotFound 通用错误码，请求URI资源不存在
-	PublicNotFound = prefix + NotFound
-	// PublicConflict 通用错误码，资源冲突
-	PublicConflict = prefix + Conflict
-	// PublicContentTooLarge 通用错误码，请求实体超出了服务器定义的限制
-	PublicContentTooLarge = prefix + ContentTooLarge
-)
-
-const (
-	// PublicInternalServerError 通用错误码，服务端内部错误
-	PublicInternalServerError = prefix + InternalServerError
-	// PublicServiceUnavailable 通用错误码，服务器暂时不可用
-	PublicServiceUnavailable = prefix + ServiceUnavailable
-)
-
-var (
-	codesSet = map[string]struct{}{
-		BadRequest:          {},
-		Unauthorized:        {},
-		Forbidden:           {},
-		NotFound:            {},
-		Conflict:            {},
-		InternalServerError: {},
-		ServiceUnavailable:  {},
-		ContentTooLarge:     {},
+// StrCodeToStatusCode 将错误标识转换为HTTP状态码
+// 不支持的错误标识会引发 panic，并打印所有支持的错误标识
+func StrCodeToStatusCode(strCode string) int {
+	v, ok := strCodeStatusCodeMap[strCode]
+	if !ok {
+		validCodes := make([]string, 0)
+		for code := range strCodeStatusCodeMap {
+			validCodes = append(validCodes, code)
+		}
+		panic(fmt.Sprintf("unsupported string code '%s', valid string codes: %s", strCode, strings.Join(validCodes, ", ")))
 	}
+	return v
+}
+
+// statusCodeStrCodeMap HTTP状态码到错误标识的映射
+var statusCodeStrCodeMap = make(map[int]string)
+
+// 用 [strCodeStatusCodeMap] 初始化 statusCodeStrCodeMap
+func init() {
+	for k, v := range strCodeStatusCodeMap {
+		statusCodeStrCodeMap[v] = k
+	}
+}
+
+// StatusCodeToStrCode 将HTTP状态码转换为错误标识
+// 不支持的状态码会引发 panic，并打印所有支持的状态码
+func StatusCodeToStrCode(statusCode int) string {
+	v, ok := statusCodeStrCodeMap[statusCode]
+	if !ok {
+		validCodes := make([]string, 0)
+		for code := range statusCodeStrCodeMap {
+			validCodes = append(validCodes, strconv.Itoa(code))
+		}
+		panic(fmt.Sprintf("unsupported status code %d, valid status codes: %s", statusCode, strings.Join(validCodes, ", ")))
+	}
+	return v
+}
+
+// 公共错误码前缀
+const publicStrCodePrefix = "Public."
+
+// 公共错误码
+const (
+	PublicBadRequest           = publicStrCodePrefix + BadRequest
+	PublicUnauthorized         = publicStrCodePrefix + Unauthorized
+	PublicForbidden            = publicStrCodePrefix + Forbidden
+	PublicNotFound             = publicStrCodePrefix + NotFound
+	PublicRequestTimeout       = publicStrCodePrefix + RequestTimeout
+	PublicConflict             = publicStrCodePrefix + Conflict
+	PublicContentTooLarge      = publicStrCodePrefix + ContentTooLarge
+	PublicUnsupportedMediaType = publicStrCodePrefix + UnsupportedMediaType
+
+	PublicInternalServerError = publicStrCodePrefix + InternalServerError
+	PublicServiceUnavailable  = publicStrCodePrefix + ServiceUnavailable
 )
+
+// StatusCodeToPublicErr 将HTTP状态码转换为对应的公共错误码
+func StatusCodeToPublicErr(statusCode int) string {
+	return publicStrCodePrefix + StatusCodeToStrCode(statusCode)
+}
 
 // Error 错误信息
 type Error struct {
 	Code        string
 	Description string
 	Solution    string
-	Detail      map[string]interface{}
+	Detail      map[string]any
 	Link        string
 }
 
@@ -88,7 +126,7 @@ func SetSolution(solution string) SetErrAttribute {
 }
 
 // SetDetail 设置detail参数
-func SetDetail(detail map[string]interface{}) SetErrAttribute {
+func SetDetail(detail map[string]any) SetErrAttribute {
 	return func(e *Error) {
 		e.Detail = detail
 	}
@@ -118,7 +156,7 @@ func NewError(code string, description string, setters ...SetErrAttribute) *Erro
 }
 
 func (e *Error) Error() string {
-	data := map[string]interface{}{
+	data := map[string]any{
 		"code":        e.Code,
 		"description": e.Description,
 	}
@@ -139,25 +177,31 @@ func (e *Error) Error() string {
 }
 
 func CheckCodeValid(code string) {
-	strs := strings.Split(code, ".")
-	if len(strs) != 2 && len(strs) != 3 {
-		panic("the parameter 'code' should be in 'Public.xxx' or 'xxx.xxx.xxx' format")
+	parts := strings.Split(code, ".")
+	partCount := len(parts)
+
+	// 检查段数
+	if partCount != 2 && partCount != 3 {
+		panic("parameter 'code' should follow 'Public.xxx' or 'xxx.xxx.xxx' format, but got: " + code)
 	}
-	strCode := strs[1]
-	if _, isExist := codesSet[strCode]; !isExist {
-		panic("invalid parameter 'code'")
-	}
+
+	// 检查错误标识
+	_ = StrCodeToStatusCode(parts[1])
+
 	// Public.<错误标识>
-	if len(strs) == 2 && prefix != strs[0]+"." {
-		panic("the parameter 'code' should be 'Public.xxx' format")
+	if partCount == 2 {
+		if parts[0]+"." != publicStrCodePrefix {
+			panic("parameter 'code' should follow 'Public.xxx' format, but got: " + code)
+		}
+		return
 	}
+
 	// <服务名>.<错误标识>.<错误说明>
-	if len(strs) == 3 {
-		if len(strs[0]) == 0 || len(strs[0]) > 16 {
-			panic("the length of the service name should be greater than 0 and not more than 16")
-		}
-		if len(strs[2]) == 0 || len(strs[2]) > 36 {
-			panic("the length of the error description should be greater than 0 and not more than 36")
-		}
+	if serviceNameLen := len(parts[0]); serviceNameLen < 1 || serviceNameLen > 16 {
+		panic(fmt.Sprintf("service name length should be between 1 and 16 characters, but got: %s, length: %d", parts[0], serviceNameLen))
+	}
+
+	if descriptionLen := len(parts[2]); descriptionLen < 1 || descriptionLen > 36 {
+		panic(fmt.Sprintf("description length should be between 1 and 36 characters, but got: %s, length: %d", parts[2], descriptionLen))
 	}
 }

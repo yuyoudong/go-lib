@@ -2,8 +2,6 @@ package rest
 
 import (
 	"fmt"
-	"strconv"
-	"strings"
 
 	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
 	jsoniter "github.com/json-iterator/go"
@@ -17,16 +15,6 @@ var (
 var (
 	i18n         = make(map[int]map[string]string)
 	code2Message = make(map[int]string)
-	intCodeToStr = map[int]string{
-		400: errorv2.PublicBadRequest,
-		401: errorv2.PublicUnauthorized,
-		403: errorv2.PublicForbidden,
-		404: errorv2.PublicNotFound,
-		409: errorv2.PublicConflict,
-		413: errorv2.ContentTooLarge,
-		500: errorv2.PublicInternalServerError,
-		503: errorv2.PublicServiceUnavailable,
-	}
 )
 
 // SetLang 设置语言
@@ -152,7 +140,7 @@ func (e *HTTPError) Error() string {
 	if e.useCodeStr {
 		// 使用NewXXX方法创建HTTPError实例时已经检查了code合法性
 		if len(e.CodeStr) == 0 {
-			data["code"] = intCodeToStr[e.Code/1e6]
+			data["code"] = errorv2.StatusCodeToPublicErr(e.Code / 1e6)
 			// 保留原始code、cause，用于追溯原始错误
 			if data["detail"] == nil {
 				data["detail"] = make(map[string]interface{})
@@ -204,12 +192,5 @@ func checkCodeValid(code int) {
 		panic("the parameter 'code' length should be 9")
 	}
 	digit := code / 1e6
-	if _, isExist := intCodeToStr[digit]; !isExist {
-		codes := make([]string, 0, len(intCodeToStr))
-		for intCode := range intCodeToStr {
-			codes = append(codes, strconv.Itoa(intCode))
-		}
-		codesStr := strings.Join(codes, "/")
-		panic("the first three digits of 'code' should be one of " + codesStr)
-	}
+	_ = errorv2.StatusCodeToStrCode(digit)
 }
