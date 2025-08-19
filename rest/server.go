@@ -1,16 +1,15 @@
 package rest
 
 import (
-	"strings"
-
-	"github.com/gin-gonic/gin"
-
-	"io/ioutil"
+	"io"
 	"net/http"
+	"strings"
 	"time"
 
-	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
+	"github.com/gin-gonic/gin"
 	jsoniter "github.com/json-iterator/go"
+
+	errorv2 "devops.aishu.cn/AISHUDevOps/AnyShareFamily/_git/go-lib/error"
 )
 
 const strErrorCode = "string"
@@ -32,7 +31,7 @@ func StringToTimeStamp(t string) (int64, error) {
 
 // GetJSONValue 读取请求body
 func GetJSONValue(c *gin.Context, v interface{}) error {
-	body, err := ioutil.ReadAll(c.Request.Body)
+	body, err := io.ReadAll(c.Request.Body)
 	if err != nil {
 		return err
 	}
